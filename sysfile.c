@@ -15,6 +15,7 @@
 #include "sleeplock.h"
 #include "file.h"
 #include "fcntl.h"
+#include "cachestats.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -64,6 +65,45 @@ sys_dup(void)
     return -1;
   filedup(f);
   return fd;
+}
+
+int
+sys_getcachestats(void)
+{
+  struct cachestats stats;
+  char *p;
+
+  if(argptr(0, &p, sizeof(stats)) < 0)
+    return -1;
+  bgetstats(&stats);
+  return copyout(myproc()->pgdir, (uint)p, &stats, sizeof(stats));
+}
+
+int
+sys_resetcachestats(void)
+{
+  bresetstats();
+  return 0;
+}
+
+// Set an absolute byte offset within a regular file.
+int
+sys_seek(void)
+{
+  struct file *f;
+  int off;
+
+  if(argfd(0, 0, &f) < 0 || argint(1, &off) < 0 ||
+     f->type != FD_INODE || off < 0)
+    return -1;
+  ilock(f->ip);
+  if(f->ip->type != T_FILE || off > f->ip->size){
+    iunlock(f->ip);
+    return -1;
+  }
+  f->off = off;
+  iunlock(f->ip);
+  return off;
 }
 
 int

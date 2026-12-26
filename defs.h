@@ -1,4 +1,5 @@
 struct buf;
+struct cachestats;
 struct context;
 struct file;
 struct inode;
@@ -15,6 +16,8 @@ void            binit(void);
 struct buf*     bread(uint, uint);
 void            brelse(struct buf*);
 void            bwrite(struct buf*);
+void            bgetstats(struct cachestats*);
+void            bresetstats(void);
 
 // console.c
 void            consoleinit(void);

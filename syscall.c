@@ -103,6 +103,9 @@ extern int sys_unlink(void);
 extern int sys_wait(void);
 extern int sys_write(void);
 extern int sys_uptime(void);
+extern int sys_getcachestats(void);
+extern int sys_resetcachestats(void);
+extern int sys_seek(void);
 
 static int (*syscalls[])(void) = {
 [SYS_fork]    sys_fork,
@@ -126,6 +129,9 @@ static int (*syscalls[])(void) = {
 [SYS_link]    sys_link,
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
+[SYS_getcachestats]   sys_getcachestats,
+[SYS_resetcachestats] sys_resetcachestats,
+[SYS_seek]            sys_seek,
 };
 
 void

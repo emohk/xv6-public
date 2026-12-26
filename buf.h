@@ -4,7 +4,8 @@ struct buf {
   uint blockno;
   struct sleeplock lock;
   uint refcnt;
-  struct buf *prev; // LRU cache list
+  int visited;      // CLOCK reference bit or SIEVE visited bit
+  struct buf *prev; // buffer cache list
   struct buf *next;
   struct buf *qnext; // disk queue
   uchar data[BSIZE];
